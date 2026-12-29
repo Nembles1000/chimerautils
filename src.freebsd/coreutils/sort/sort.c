@@ -86,8 +86,8 @@ const char *nlsstr[] = { "",
       "[--parallel thread_no] "
 #endif
       "[--human-numeric-sort] "
-#ifndef WITHOUT_LIBCRYPTO
-      "[--version-sort]] "
+#if defined(WITHOUT_LIBCRYPTO)
+      "[--version-sort] "
 #else
       "[--version-sort] [--random-sort [--random-source file]] "
 #endif
@@ -756,7 +756,7 @@ parse_k(const char *s, struct key_specs *ks)
 	    { false, false, false, false, false, false };
 
 	if (s && *s) {
-		char *sptr;
+		const char *sptr;
 
 		sptr = strchr(s, ',');
 		if (sptr) {

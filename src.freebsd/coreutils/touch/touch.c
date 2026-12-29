@@ -44,7 +44,7 @@
 #include <time_bsd.h>
 #include <unistd.h>
 
-static void	stime_arg1(const char *, struct timespec *);
+static void	stime_arg1(char *, struct timespec *);
 static void	stime_arg2(const char *, int, struct timespec *);
 static void	stime_darg(const char *, struct timespec *);
 static void	stime_file(const char *, struct timespec *);
@@ -163,19 +163,14 @@ main(int argc, char *argv[])
 				/* Create the file. */
 				fd = open(*argv,
 				    O_WRONLY | O_CREAT, DEFFILEMODE);
-				if (fd == -1) {
+				if (fd < 0 || fstat(fd, &sb) < 0) {
 					rval = 1;
 					warn("%s", *argv);
+					if (fd >= 0)
+						(void)close(fd);
 					continue;
 				}
-				if (fstat(fd, &sb) < 0) {
-					warn("%s", *argv);
-					rval = 1;
-				}
-				if (close(fd) < 0) {
-					warn("%s", *argv);
-					rval = 1;
-				}
+				(void)close(fd);
 
 				/* If using the current time, we're done. */
 				if (!timeset)
@@ -211,7 +206,7 @@ main(int argc, char *argv[])
 #define	ATOI2(ar)	((ar)[0] - '0') * 10 + ((ar)[1] - '0'); (ar) += 2;
 
 static void
-stime_arg1(const char *arg, struct timespec *tvp)
+stime_arg1(char *arg, struct timespec *tvp)
 {
 	time_t now;
 	struct tm *t;

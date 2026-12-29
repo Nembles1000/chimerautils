@@ -223,9 +223,15 @@ printlong(const DISPLAY *dp)
 	}
 
 	for (p = dp->list; p; p = p->fts_link) {
+#ifdef FTS_USES_STATX
+		struct timespec birthtime;
+#endif
 		if (IS_NOPRINT(p))
 			continue;
 		sp = p->fts_statp;
+#ifdef FTS_USES_STATX
+		birthtime = ftsent_get_birthtime(p);
+#endif
 		if (f_inode && IS_ERRPRINT(p))
 			(void)printf("%*s ", dp->s_inode, "?");
 		else if (f_inode)
@@ -265,7 +271,11 @@ printlong(const DISPLAY *dp)
 		else if (f_accesstime)
 			printtime(sp->st_atime);
 		else if (f_birthtime)
+#ifdef FTS_USES_STATX
+			printtime(birthtime.tv_sec);
+#else
 			printtime(sp->st_ctime);
+#endif
 		else if (f_statustime)
 			printtime(sp->st_ctime);
 		else
@@ -452,8 +462,8 @@ printdev(size_t width, dev_t dev)
 static void
 ls_strftime(char *str, size_t len, const char *fmt, const struct tm *tm)
 {
-	char *posb, nfmt[BUFSIZ];
-	const char *format = fmt;
+	char nfmt[BUFSIZ];
+	const char *format = fmt, *posb;
 
 	if ((posb = strstr(fmt, "%b")) != NULL) {
 		if (month_max_size == 0) {

@@ -28,7 +28,7 @@
 .\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 .\" SUCH DAMAGE.
 .\"
-.Dd July 26, 2025
+.Dd February 14, 2026
 .Dt FIND 1
 .Os
 .Sh NAME
@@ -199,6 +199,35 @@ a preceding minus sign means
 and neither means
 .Dq exactly n .
 .Bl -tag -width indent
+.It Ic -Bmin Ar n
+True if the difference between the time of a file's inode creation
+and the time
+.Nm
+was started, rounded up to the next full minute, is
+.Ar n
+minutes.
+.It Ic -Bnewer Ar file
+Same as
+.Ic -newerBm .
+.It Ic -Btime Ar n Ns Op Cm smhdw
+If no units are specified, this primary evaluates to
+true if the difference between the time of a file's inode creation
+and the time
+.Nm
+was started, rounded up to the next full 24-hour period, is
+.Ar n
+24-hour periods.
+.Pp
+If units are specified, this primary evaluates to
+true if the difference between the time of a file's inode creation
+and the time
+.Nm
+was started is exactly
+.Ar n
+units.
+Please refer to the
+.Ic -atime
+primary description for information on supported time units.
 .It Ic -acl
 May be used in conjunction with other primaries to locate
 files with extended ACLs.
@@ -897,6 +926,12 @@ This test makes use of the
 .Xr access 2
 system call, and so can be fooled by NFS servers which do UID mapping (or root-squashing).
 This is a GNU find extension.
+.It Ic -xattr
+Matches files which have extended attributes set in any supported namespace.
+.It Ic -xattrname Ar xattr
+Matches files which have the specified
+.Ar xattr
+extended attribute set.
 .El
 .Sh OPERATORS
 The primaries may be combined using the following operators.
@@ -1165,6 +1200,7 @@ section below for details.
 .Xr whereis 1 ,
 .Xr which 1 ,
 .Xr xargs 1 ,
+.Xr extattr 2 ,
 .Xr stat 2 ,
 .Xr acl 3 ,
 .Xr fts 3 ,
@@ -1173,7 +1209,8 @@ section below for details.
 .Xr strmode 3 ,
 .Xr ascii 7 ,
 .Xr re_format 7 ,
-.Xr symlink 7
+.Xr symlink 7 ,
+.Xr setextattr 8
 .Sh STANDARDS
 The
 .Nm
@@ -1189,7 +1226,9 @@ as well as
 .Ic -amin , -anewer , -cmin , -cnewer , -delete , -empty , -fstype ,
 .Ic -iname , -inum , -iregex , -ls , -maxdepth , -mindepth , -mmin ,
 .Ic -not , -path , -print0 , -regex , -sparse
-are extensions to
+and all of the
+.Fl B*
+birthtime related primaries are extensions to
 .St -p1003.1-2001 .
 .Pp
 Historically, the

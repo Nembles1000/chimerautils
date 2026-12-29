@@ -1,7 +1,7 @@
 project(
     'chimerautils',
     ['c', 'cpp'],
-    version: '15.0.3',
+    version: '15.1.2',
     default_options: [
         'c_std=c99',
         'cpp_rtti=false',
@@ -95,11 +95,16 @@ if not tinfo.found()
 endif
 
 curses_incdefs = []
+diff_incdefs = []
 
 if cc.has_header('ncursesw/ncurses.h', dependencies: ncurses)
     curses_incdefs += ['-DHAVE_NCURSESW_NCURSES_H']
 elif cc.has_header('ncurses.h', dependencies: ncurses)
     curses_incdefs += ['-DHAVE_NCURSES_H']
+endif
+
+if cc.has_header('stdckdint.h')
+    diff_incdefs += ['-DHAVE_STDCKDINT_H']
 endif
 
 # whether to use our own realpath

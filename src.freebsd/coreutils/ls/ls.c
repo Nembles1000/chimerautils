@@ -154,7 +154,6 @@ static int f_stream;		/* stream the output, separate with commas */
        char *f_timeformat;	/* user-specified time format */
 static int f_timesort;		/* sort by time vice name */
        int f_type;		/* add type character for non-regular files */
-static int f_whiteout;		/* show whiteout entries */
 #ifdef COLORLS
        int colorflag = COLORFLAG_NEVER;		/* passed in colorflag */
        int f_color;		/* add type in color for non-regular files */
@@ -280,7 +279,7 @@ main(int argc, char *argv[])
 		colorflag = COLORFLAG_AUTO;
 #endif
 	while ((ch = getopt_long(argc, argv,
-	    "+1ABCD:FGHILPRSTXZabcdfghiklmnpqrstuvwxy,", long_opts,
+	    "+1ABCD:FGHILPRSTUXZabcdfghiklmnpqrstuvwxy,", long_opts,
 	    NULL)) != -1) {
 		switch (ch) {
 		/*
@@ -398,7 +397,6 @@ main(int argc, char *argv[])
 			f_sectime = 1;
 			break;
 		case 'W':
-			f_whiteout = 1;
 			break;
 		case 'Z':
 			f_label = 1;
@@ -576,10 +574,6 @@ main(int argc, char *argv[])
 	/*
 	 * If -W, show whiteout entries
 	 */
-#ifdef FTS_WHITEOUT
-	if (f_whiteout)
-		fts_options |= FTS_WHITEOUT;
-#endif
 
 	/* If -i, -l or -s, figure out block size. */
 	if (f_inode || f_longform || f_size) {
@@ -709,6 +703,23 @@ traverse(int argc, char *argv[], int options)
 				output = 1;
 			}
 			chp = fts_children(ftsp, ch_options);
+			if (chp == NULL && errno != 0) {
+				warn("%s", p->fts_path);
+				rval = 1;
+
+				/*
+				 * Avoid further errors on this entry.  We won't
+				 * always get an FTS_ERR/FTS_DNR for errors
+				 * in fts_children(), because opendir could
+				 * have failed early on and that only flags an
+				 * error for fts_read() when we try to recurse
+				 * into it.  We catch both the non-recursive and
+				 * the recursive case here.
+				 */
+				(void)fts_set(ftsp, p, FTS_SKIP);
+				break;
+			}
+
 			display(p, chp, options);
 
 			if (!f_recursive && chp != NULL)
